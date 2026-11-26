@@ -56,6 +56,7 @@ export type NewsItem = {
   source: string; link?: string; image?: string; imgPos?: string
   link2?: string; link2Label?: string
   videoId?: string
+  imageLink?: string  // optional: the picture opens this link (e.g. a video) instead of the card link
 }
 
 /* ─────────────────────────────────────────────────────────────
@@ -157,6 +158,7 @@ export const NEWS: NewsItem[] = [
     source: 'LINKEDIN',
     link: 'https://www.linkedin.com/feed/update/urn:li:activity:7516227725368647681',
     image: '/vaxon/bva-demo-day.jpg', imgPos: '50% 60%',
+    imageLink: 'https://videotobe.com/play/partners/bronco-ventures/demo-day-2026/vaxon-space',
   },
   {
     date: 'OCT 15 2026', title: 'Dr. Shepard Joins Space, Stakes and Spirits Panel on 2026 Funding',
@@ -201,6 +203,13 @@ export const NEWS: NewsItem[] = [
     source: 'LINKEDIN',
     link: 'https://www.linkedin.com/posts/stevenpshepard_vaxonspace-aexodus-deeptech-activity-7475812642117537793-4eAx',
     image: '/vaxon/aexodus-talk.jpg', imgPos: '0% 50%',
+  },
+  {
+    date: 'MAY 21 2026', title: 'VLEO Gains Momentum as Space Force, Industry Weigh Dual-Use Potential',
+    body: 'Aerospace America reports on the ASCEND 2026 VLEO panel, where Dr. Steven P. Shepard joined Dr. Gillian Bussey of the US Space Force and industry leaders. The article traces growing Space Force interest in very low Earth orbit and quotes Dr. Shepard calling VLEO "the new frontier," with dual-use potential for missile defense and broadband connectivity. He also describes Vaxon\'s focus on high-efficiency inlets and air-breathing engines that keep solar array size, and drag, down.',
+    source: 'AEROSPACE AMERICA / AIAA',
+    link: 'https://aerospaceamerica.aiaa.org/institute/vleo-gains-momentum-as-space-force-industry-weigh-dual-use-potential/',
+    image: '/vaxon/aerospace-america-vleo-momentum.jpg',
   },
   {
     date: 'MAY 20 2026', title: 'ASCEND 2026 Panel Explores Next-Generation Operations in VLEO',
@@ -1270,8 +1279,8 @@ export function NewsSection({ news }: { news: NewsItem[] }) {
           onMouseEnter={e => (e.currentTarget.style.borderColor = '#1a1a2e')}
           onMouseLeave={e => (e.currentTarget.style.borderColor = '#131323')}
         >
-          <a href={featured.link || '#'} target={featured.link ? '_blank' : undefined} rel="noopener noreferrer"
-            onClick={!featured.link ? e => e.preventDefault() : undefined}
+          <a href={featured.imageLink || featured.link || '#'} target={featured.imageLink || featured.link ? '_blank' : undefined} rel="noopener noreferrer"
+            onClick={!(featured.imageLink || featured.link) ? e => e.preventDefault() : undefined}
             style={{ display: 'block', overflow: 'hidden', background: '#050512', aspectRatio: '1/1', width: '100%', maxWidth: 360 }}
           >
             {featured.image
@@ -1318,8 +1327,10 @@ export function NewsSection({ news }: { news: NewsItem[] }) {
               onMouseEnter={e => (e.currentTarget.style.background = '#090918')}
               onMouseLeave={e => (e.currentTarget.style.background = '#02020d')}
             >
-              <div style={{ aspectRatio: '1/1', overflow: 'hidden', background: '#050512', position: 'relative' }}>
-                {n.videoId && (
+              <div style={{ aspectRatio: '1/1', overflow: 'hidden', background: '#050512', position: 'relative' }}
+                onClick={n.imageLink ? e => { e.preventDefault(); e.stopPropagation(); window.open(n.imageLink, '_blank', 'noopener,noreferrer') } : undefined}
+              >
+                {(n.videoId || n.imageLink) && (
                   <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1, pointerEvents: 'none' }}>
                     <div style={{ width: 64, height: 64, borderRadius: '50%', background: 'rgba(2,2,13,0.85)', border: '2px solid rgba(255,255,255,0.85)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                       <svg viewBox="0 0 24 24" fill="white" width="24" height="24" style={{ marginLeft: 3 }}><path d="M8 5v14l11-7z"/></svg>
